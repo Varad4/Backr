@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 94.1%; /* Light Gray #F0F0F0 */
+    --foreground: 0 0% 3.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+
+    --primary: 220 83% 66%; /* Muted Blue #6495ED */
+    --primary-foreground: 0 0% 100%; /* White */
+
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 0 0% 9%;
+
+    --muted: 0 0% 90%;
+    --muted-foreground: 0 0% 45.1%;
+
+    --accent: 266 55% 65%; /* Violet #9370DB */
+    --accent-foreground: 0 0% 100%; /* White */
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 85%;
+    --input: 0 0% 89.8%;
+    --ring: 220 83% 66%; /* Muted Blue for rings */
+
+    --radius: 0.5rem;
+
+    /* Sidebar specific colors - aligned with main theme */
+    --sidebar-background: 0 0% 100%; /* White for light mode */
+    --sidebar-foreground: 0 0% 20%; /* Darker text for sidebar */
+    --sidebar-primary: 220 83% 66%; /* Muted Blue */
+    --sidebar-primary-foreground: 0 0% 100%; /* White */
+    --sidebar-accent: 266 55% 65%; /* Violet */
+    --sidebar-accent-foreground: 0 0% 100%; /* White */
+    --sidebar-border: 0 0% 85%;
+    --sidebar-ring: 220 83% 66%;
+  }
+
+  .dark {
+    --background: 0 0% 10%; /* Dark Gray */
+    --foreground: 0 0% 98%; /* Light text */
+
+    --card: 0 0% 15%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 15%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 220 83% 66%; /* Muted Blue */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 20%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 0 0% 20%;
+    --muted-foreground: 0 0% 63.9%;
+
+    --accent: 266 55% 65%; /* Violet */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 25%;
+    --input: 0 0% 25%;
+    --ring: 220 83% 66%; /* Muted Blue for rings */
+
+    /* Sidebar specific colors - dark mode */
+    --sidebar-background: 0 0% 15%; /* Darker gray for sidebar */
+    --sidebar-foreground: 0 0% 90%; /* Lighter text for sidebar */
+    --sidebar-primary: 220 83% 66%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 266 55% 65%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 25%;
+    --sidebar-ring: 220 83% 66%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Apply Poppins to headline elements */
+h1, h2, h3, h4, h5, h6 {
+  @apply font-headline;
+}
