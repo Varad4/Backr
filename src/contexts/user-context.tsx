@@ -3,6 +3,12 @@
 import type { ReactNode } from 'react';
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} from 'firebase/auth';
 
 export type UserRole = 'founder' | 'investor' | null;
 
@@ -17,8 +23,8 @@ interface User {
 interface UserContextType {
   user: User | null;
   isLoading: boolean;
-  login: (email: string, role: UserRole) => void;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
   updateUser: (updatedFields: Partial<User>) => void;
 }
 
@@ -30,32 +36,49 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
 
   useEffect(() => {
-    // Simulate checking for an existing session
-    const storedUser = localStorage.getItem('crowdUser');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    setIsLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        setUser({
+          id: firebaseUser.uid,
+          email: firebaseUser.email || '',
+          name: firebaseUser.displayName || undefined,
+          role: null,
+        });
+      } else {
+        setUser(null);
+      }
+      setIsLoading(false);
+    });
+    return () => unsubscribe();
   }, []);
 
-  const login = (email: string, role: UserRole) => {
-    // Simulate login
-    const newUser: User = { id: Date.now().toString(), email, role };
-    localStorage.setItem('crowdUser', JSON.stringify(newUser));
-    setUser(newUser);
-    router.push('/dashboard/overview');
+  const login = async (email: string, password: string) => {
+    setIsLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      router.push('/dashboard/overview');
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const logout = () => {
-    localStorage.removeItem('crowdUser');
-    setUser(null);
-    router.push('/login');
+  const logout = async () => {
+    setIsLoading(true);
+    try {
+      await signOut(auth);
+      router.push('/login');
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
   };
-  
+
   const updateUser = (updatedFields: Partial<User>) => {
     if (user) {
       const updatedUser = { ...user, ...updatedFields };
-      localStorage.setItem('crowdUser', JSON.stringify(updatedUser));
       setUser(updatedUser);
     }
   };

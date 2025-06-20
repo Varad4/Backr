@@ -19,6 +19,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Logo } from "@/components/core/logo";
 import { Eye, EyeOff, Users, Briefcase } from "lucide-react";
 import { useState } from "react";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -29,7 +31,8 @@ const formSchema = z.object({
 export function LoginForm() {
   const { login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
-
+  const [tab, setTab] = useState<'signin' | 'signup'>('signin');
+  const [error, setError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -39,18 +42,53 @@ export function LoginForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    login(values.email, values.role as UserRole);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setError(null);
+    if (tab === 'signin') {
+      try {
+        await login(values.email, values.password);
+      } catch (err: any) {
+        setError(err.message || 'Login failed');
+      }
+    } else {
+      // Sign up
+      try {
+        await createUserWithEmailAndPassword(auth, values.email, values.password);
+        await login(values.email, values.password); // Auto-login after sign up
+      } catch (err: any) {
+        setError(err.message || 'Registration failed');
+      }
+    }
   }
 
   return (
     <Card className="w-full max-w-md shadow-xl">
       <CardHeader className="items-center">
         <Logo iconSize={32} textSize="text-3xl" />
-        <CardTitle className="text-center !mt-4">Welcome Back</CardTitle>
+        <CardTitle className="text-center !mt-4">
+          {tab === 'signin' ? 'Welcome Back' : 'Create an Account'}
+        </CardTitle>
         <CardDescription className="text-center">
-          Sign in to connect with innovators and investors.
+          {tab === 'signin'
+            ? 'Sign in to connect with innovators and investors.'
+            : 'Sign up to join the platform.'}
         </CardDescription>
+        <div className="flex justify-center gap-4 mt-4">
+          <button
+            className={`px-4 py-1 rounded ${tab === 'signin' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'}`}
+            onClick={() => setTab('signin')}
+            type="button"
+          >
+            Sign In
+          </button>
+          <button
+            className={`px-4 py-1 rounded ${tab === 'signup' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'}`}
+            onClick={() => setTab('signup')}
+            type="button"
+          >
+            Sign Up
+          </button>
+        </div>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -127,8 +165,9 @@ export function LoginForm() {
                 </FormItem>
               )}
             />
+            {error && <div className="text-red-500 text-sm text-center">{error}</div>}
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90">
-              Sign In
+              {tab === 'signin' ? 'Sign In' : 'Sign Up'}
             </Button>
           </form>
         </Form>
