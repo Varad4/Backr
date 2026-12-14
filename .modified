@@ -1,6 +1,0 @@
-git add .
-git commit -m "Add untracked files and commit all modifications"
-git push origin main
-
-
-
